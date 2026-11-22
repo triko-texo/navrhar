@@ -41,7 +41,7 @@ input[type=text],select{width:100%;box-sizing:border-box;padding:7px;border:1px 
 </style></head><body>
 <div class="app">
  <section class="card">
-  <h1>Návrhář potisku</h1><div class="mu">verze 69</div>
+  <h1>Návrhář potisku</h1><div class="mu">verze 70</div>
   <h2>Tričko</h2><select id="model" aria-label="Typ trička"></select>
   <h2>Barva trička</h2><div class="row" id="cols"></div><div class="mu" id="cname" style="margin-top:4px"></div>
   <div id="msg" role="status"></div>
@@ -104,7 +104,7 @@ input[type=text],select{width:100%;box-sizing:border-box;padding:7px;border:1px 
    <div id="shipbox"><div class="mu" style="margin:8px 0 2px">Doprava – Zásilkovna</div>
    <label class="mu chk"><input type="radio" name="fm" value="pickup" checked><span>Výdejní místo nebo Z-BOX (89 Kč)</span></label>
    <label class="mu chk"><input type="radio" name="fm" value="home"><span>Doručení na adresu (129 Kč)</span></label></div>
-   <label class="mu" for="fa" id="fal">Adresa pro doručení</label><textarea id="fa" rows="3" autocomplete="street-address" placeholder="Ulice a číslo, PSČ, město"></textarea>
+   <label class="mu" for="fa" id="fal">Adresa pro doručení</label><button type="button" id="ppick" class="main" style="margin:2px 0 6px" hidden>Vybrat výdejní místo na mapě</button><textarea id="fa" rows="3" autocomplete="street-address" placeholder="Ulice a číslo, PSČ, město"></textarea>
    <label class="mu" for="fz">Poznámka (nepovinné)</label><textarea id="fz" rows="2"></textarea>
    <label class="mu chk"><input type="checkbox" id="fc"><span>Souhlasím s <a href="https://www.texo.cz/obchodni-podminky/" target="_blank" rel="noopener">obchodními podmínkami</a> a beru na vědomí <a href="https://www.texo.cz/podminky-ochrany-osobnich-udaju/" target="_blank" rel="noopener">informace o zpracování osobních údajů</a>.</span></label>
    <p class="mu" id="onotice"></p>
@@ -116,13 +116,14 @@ input[type=text],select{width:100%;box-sizing:border-box;padding:7px;border:1px 
  <p id="onext"></p><p><button type="button" id="ocopy" style="padding:9px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;cursor:pointer">Zkopírovat platební údaje</button> <span class="mu">nebo si obrazovku vyfoťte</span></p><p class="mu" id="ocmsg"></p><p class="mu">Pokud se vám neozveme do 2 pracovních dnů, napište nám na <b id="omail"></b> a uveďte číslo objednávky.</p><p id="onote" class="mu"></p><p id="oroute" class="mu" style="font-size:11px"></p><button id="ook" class="main">Zavřít</button></div>
 </div></div>
 <iframe name="sink" id="sink" style="display:none" title="Odeslání objednávky"></iframe>
+<script src="https://widget.packeta.com/v6/www/js/library.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
 <script>
 // ===== NASTAVENÍ (upravte podle sebe) =====
 // ===== NASTAVENÍ (ceny jsou s DPH) =====
 const CFG={printPrice:100,graphicFee:349,bulkMin:10,orderEmail:"obchod@texo.cz",formId:"e62f0e25f9607e8c4ffc07fa830b39b5",iban:"CZ1562106701002206315680",acct:"670100-2206315680/6210",accName:"TEXO",bigOrderQty:9999,
- ship:{pickup:89,home:129},lastOrder:"2026-12-18",guarantee:"2026-12-15",shipText:"21. 12. 2026",maxUpload:4.5*1024*1024,cloudName:"ibs5fasq",w3key:"43377c33-a9c9-4cb7-bca1-6da4a2f2dd50",preset:"navrhar",cloudMax:9.5*1024*1024,minDpi:150,gapCm:3};
+ ship:{pickup:89,home:129},packetaKey:"bce4cd7f2f7c1768",lastOrder:"2026-12-18",guarantee:"2026-12-15",shipText:"21. 12. 2026",maxUpload:4.5*1024*1024,cloudName:"ibs5fasq",w3key:"43377c33-a9c9-4cb7-bca1-6da4a2f2dd50",preset:"navrhar",cloudMax:9.5*1024*1024,minDpi:150,gapCm:3};
 // Modely triček. Ceny a barvy z exportu produktů. pxCm = kolik px náhledu je 1 cm (dětské: velikost 122 = 6 let, šířka 36 cm, délka 48 cm; náhled je kompromis mezi oběma).
 // Dětské velikosti podle výšky postavy: 110 = 4 roky, 122 = 6 let, 134 = 8 let, 146 = 10 let, 158 = 12 let.
 // sleeve: největší potisk rukávu [šířka, výška] v cm – buď jeden pro všechny velikosti, nebo podle velikosti (platí nejmenší z objednaných).
@@ -435,9 +436,15 @@ function renderCart(){$("cartmini").hidden=!CART.length;$("cartminitxt").textCon
   const b=document.createElement("b");b.textContent=it.title;const sp=document.createElement("span");sp.textContent=it.sizes+" · "+it.sum+" Kč";d.append(b,document.createElement("br"),sp);
   const x=document.createElement("button");x.textContent="Odebrat";x.setAttribute("aria-label","Odebrat položku "+(ix+1));x.onclick=()=>{CART.splice(ix,1);renderCart();if(!CART.length)$("cmodal").hidden=true};r.append(im,d,x);$("cartlist").appendChild(r)});
  $("cartsum").textContent="Zboží celkem: "+cartSum()+" Kč";$("carth").textContent="Košík ("+CART.length+" "+(CART.length===1?"položka":CART.length<5?"položky":"položek")+")"}
+let PP=null;
+function pickPoint(){if(!window.Packeta){$("oerr").textContent="Mapu Zásilkovny se nepodařilo načíst – napište prosím název a adresu výdejního místa ručně.";$("fa").readOnly=false;return}
+ Packeta.Widget.pick(CFG.packetaKey,p=>{if(!p)return;PP={id:p.id,txt:p.name+"\n"+[p.street,[p.zip,p.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")+"\nID místa: "+p.id};
+  $("fa").value=PP.txt;$("fa").dataset.pp="1";$("oerr").textContent=""},{country:"cz",language:"cs"})}
 function refreshOrder(){const m=document.querySelector('input[name=fm]:checked').value;
  $("onotice").textContent="Po odeslání zaplatíte QR kódem nebo převodem. Objednávku zpracujeme po přijetí platby a kontrole návrhu, potvrzení vám pošleme e-mailem.";
- $("fal").textContent=m==="pickup"?"Výdejní místo nebo Z-BOX Zásilkovny (název a adresa)":"Adresa pro doručení";
+ $("fal").textContent=m==="pickup"?"Výdejní místo nebo Z-BOX Zásilkovny":"Adresa pro doručení";$("ppick").hidden=m!=="pickup";
+ if(m==="pickup"&&!PP&&$("fa").dataset.pp)$("fa").value="";if(m==="pickup"&&PP)$("fa").value=PP.txt;if(m!=="pickup"&&$("fa").dataset.pp){$("fa").value="";delete $("fa").dataset.pp}
+ $("fa").placeholder=m==="pickup"?"Klikněte na „Vybrat výdejní místo na mapě“":"Ulice a číslo, PSČ, město";$("fa").readOnly=m==="pickup"&&!!window.Packeta;
  $("osum").textContent="Položek: "+CART.length+" · zboží "+cartSum()+" Kč + doprava "+shipCost()+" Kč = celkem "+orderTotal()+" Kč"}
 function bulkMail(){const L=[...document.querySelectorAll(".sizes input")].map((i,ix)=>cnt(i)?SIZES[ix]+": "+cnt(i)+" ks":"").filter(Boolean).join(", ");
  return "mailto:"+CFG.orderEmail+"?subject="+encodeURIComponent("Hromadná objednávka s potiskem – "+qty()+" ks")+"&body="+encodeURIComponent("Dobrý den,\nmám zájem o hromadnou objednávku s potiskem.\n\nTričko: "+MODEL.name+", barva "+$("cname").textContent+"\nPočty: "+L+"\nPotisk: "+[...printZones()].map(sd=>SIDENAME[sd].toLowerCase()).join(", ")+"\n\nNávrh posílám v příloze.\n")}
@@ -511,7 +518,9 @@ function showPay(){const bulk=false;mailMe(bulk);$("pay").hidden=true;if(bulk)re
  $("paytxt").innerHTML="Číslo účtu: <b>"+CFG.acct+"</b><br>IBAN: "+CFG.iban+"<br>Částka: <b>"+orderTotal()+" Kč</b><br>Variabilní symbol: <b>"+vs+"</b>";$("pay").hidden=false}catch(e){}}
 function orderDone(){FROZEN=orderTotal();showPay();$("otitle").textContent="Objednávka odeslána";$("onext").textContent="Po přijetí platby a kontrole návrhu vám pošleme potvrzení e-mailem.";$("osend").disabled=false;$("onote").textContent=pendingNote;$("oroute").textContent="Odesláno přes: "+ROUTE;$("oform").hidden=true;$("odone").hidden=false;CART.length=0;renderCart()}
 $("sink").onload=()=>{if(!waiting)return;waiting=false;clearTimeout(wtimer);$("osend").disabled=false;$("osend").textContent="Odeslat objednávku";orderDone()};
+$("ppick").onclick=pickPoint;
 $("ofrm").onsubmit=e=>{e.preventDefault();const em=$("fe").value.trim(),err=$("oerr");
+ if(document.querySelector("input[name=fm]:checked").value==="pickup"&&window.Packeta&&!PP){err.textContent="Vyberte prosím výdejní místo na mapě.";return}
  if(!$("fn").value.trim()||!em||!$("ft").value.trim()||!$("fa").value.trim()){err.textContent="Vyplňte prosím jméno, e-mail, telefon a adresu.";return}
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent="E-mail nemá správný tvar.";return}
  if(!$("fc").checked){err.textContent="Pro odeslání je potřeba souhlasit s obchodními podmínkami.";return}
