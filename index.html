@@ -28,10 +28,11 @@ input[type=text],select{width:100%;box-sizing:border-box;padding:7px;border:1px 
 .sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.filebtn{display:block;text-align:center;border:1px solid var(--bd);border-radius:8px;padding:7px 10px;cursor:pointer;background:var(--card)}.filebtn:hover{border-color:var(--ac)}#file:focus-visible+.filebtn{outline:2px solid var(--ac);outline-offset:2px}.row>.sw{flex:0 0 26px}.sw{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid var(--bd)}.sw.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .wrap{overflow:hidden}#stage{position:relative;width:480px;height:520px;margin:0 auto;transform-origin:0 0}
+#sztag{display:inline-block;background:var(--ac);color:var(--acx);font-weight:700;font-size:16px;padding:5px 16px;border-radius:99px}#sztag:empty{display:none}
 #shirt{position:absolute;inset:0}#meas{position:absolute;inset:0;width:480px;height:520px;pointer-events:none;overflow:visible}#meas .rl{fill:rgba(255,255,255,.82)}#meas .tk{stroke:#5b6470;stroke-width:1}#meas .tn{fill:#5b6470;font:9px sans-serif}#meas .sel{fill:var(--ac);opacity:.35}#meas .bx{fill:none;stroke:var(--ac);stroke-width:1.2;stroke-dasharray:4 3}#meas .bx.bad{stroke:#c0392b}#meas .dl{stroke:var(--ac);stroke-width:1}#meas .pt{fill:#fff;font:600 11px sans-serif}#meas .gw{stroke:rgba(255,255,255,.85);stroke-width:3}#meas .gd{stroke:#e0338a;stroke-width:1.3;stroke-dasharray:5 3}#meas .gc{stroke:#e0338a;stroke-width:1.3}#meas .gf{stroke:#e0338a;stroke-width:1;opacity:.35}#meas .bw{fill:none;stroke:rgba(255,255,255,.9);stroke-width:3}#meas .dt{fill:#1d2228;font:600 11px sans-serif;stroke:#fff;stroke-width:3px;paint-order:stroke}#meas .dt.bad{fill:#c0392b}#cv-box{position:absolute;inset:0}#cartlist{max-height:50vh;overflow:auto}.ci{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--bd);font-size:12px;line-height:1.3}.ci img{width:40px;height:44px;object-fit:cover;border-radius:4px;border:1px solid var(--bd);background:#fff}.ci div{flex:1;min-width:0}.ci button{padding:2px 8px;font-size:12px}#chartb th,#chartb td{border:1px solid var(--bd);padding:3px 8px;text-align:center;font-weight:400}#chartb th{font-weight:600}.sizes small{font-size:10px}
 .zone{position:absolute;border:1.5px dashed var(--ac);border-radius:4px;pointer-events:none;font-size:11px;color:var(--ac);padding:1px 3px;box-sizing:border-box}
 .sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sizes label{font-size:12px;color:var(--mu);text-align:center}
-.sizes input{width:100%;box-sizing:border-box;padding:5px;text-align:center;border:1px solid var(--bd);border-radius:6px;background:var(--card)}
+.sizes.need input:not(:disabled){border:2px solid #c0392b;background:#fdecea;color:#16181d}.sizes input{width:100%;box-sizing:border-box;padding:5px;text-align:center;border:1px solid var(--bd);border-radius:6px;background:var(--card)}
 .price{font-size:28px;font-weight:700}.mu{color:var(--mu);font-size:13px}#msg{min-height:20px;font-size:13px;margin-top:8px;color:var(--ac)}
 #modal,#omodal,#cmodal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:20;padding:10px}#modal[hidden],#omodal[hidden],#cmodal[hidden]{display:none}#ofrm label.mu{display:block;margin:6px 0 2px}#ofrm input[type=text],#ofrm input[type=email],#ofrm input[type=tel],#ofrm select,#ofrm textarea{width:100%;box-sizing:border-box;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--card);font:inherit;color:var(--tx)}#ofrm label.chk{display:flex;gap:8px;align-items:flex-start;margin:10px 0}#ofrm label.chk input{margin-top:3px}#oerr{color:#c0392b;min-height:20px;font-size:13px;margin:6px 0}
 .mbox{background:var(--card);border:1px solid var(--bd);border-radius:12px;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:14px}
@@ -41,13 +42,14 @@ input[type=text],select{width:100%;box-sizing:border-box;padding:7px;border:1px 
 </style></head><body>
 <div class="app">
  <section class="card">
-  <h1>Návrhář potisku</h1><div class="mu">verze 70</div>
+  <h1>Návrhář potisku</h1><div class="mu">verze 72</div>
   <h2>Tričko</h2><select id="model" aria-label="Typ trička"></select>
   <h2>Barva trička</h2><div class="row" id="cols"></div><div class="mu" id="cname" style="margin-top:4px"></div>
   <div id="msg" role="status"></div>
  </section>
  <section class="card">
   <div class="tabs"><button id="tf" class="on">Přední strana</button><button id="tb">Zadní strana</button><button id="tl">Levý rukáv</button><button id="tr">Pravý rukáv</button><button id="tg">Štítek uvnitř</button></div>
+  <div style="text-align:center;margin:2px 0 6px"><span id="sztag" aria-live="polite"></span></div>
   <div class="wrap" id="sw"><div id="stage">
    <canvas id="shirt" width="960" height="1040" style="width:480px;height:520px" aria-hidden="true"></canvas>
    <div id="cv-box"><canvas id="c" width="480" height="520"></canvas></div>
@@ -123,7 +125,7 @@ input[type=text],select{width:100%;box-sizing:border-box;padding:7px;border:1px 
 // ===== NASTAVENÍ (upravte podle sebe) =====
 // ===== NASTAVENÍ (ceny jsou s DPH) =====
 const CFG={printPrice:100,graphicFee:349,bulkMin:10,orderEmail:"obchod@texo.cz",formId:"e62f0e25f9607e8c4ffc07fa830b39b5",iban:"CZ1562106701002206315680",acct:"670100-2206315680/6210",accName:"TEXO",bigOrderQty:9999,
- ship:{pickup:89,home:129},packetaKey:"bce4cd7f2f7c1768",lastOrder:"2026-12-18",guarantee:"2026-12-15",shipText:"21. 12. 2026",maxUpload:4.5*1024*1024,cloudName:"ibs5fasq",w3key:"43377c33-a9c9-4cb7-bca1-6da4a2f2dd50",preset:"navrhar",cloudMax:9.5*1024*1024,minDpi:150,gapCm:3};
+ ship:{pickup:89,home:129},packetaKey:"bce4cd7f2f7c1768",lastOrder:"2026-12-18",guarantee:"2026-12-15",shipText:"21. 12. 2026",maxUpload:4.5*1024*1024,cloudName:"ibs5fasq",w3key:"43377c33-a9c9-4cb7-bca1-6da4a2f2dd50",preset:"navrhar",cloudMax:9.5*1024*1024,minDpi:300,gapCm:3};
 // Modely triček. Ceny a barvy z exportu produktů. pxCm = kolik px náhledu je 1 cm (dětské: velikost 122 = 6 let, šířka 36 cm, délka 48 cm; náhled je kompromis mezi oběma).
 // Dětské velikosti podle výšky postavy: 110 = 4 roky, 122 = 6 let, 134 = 8 let, 146 = 10 let, 158 = 12 let.
 // sleeve: největší potisk rukávu [šířka, výška] v cm – buď jeden pro všechny velikosti, nebo podle velikosti (platí nejmenší z objednaných).
@@ -224,13 +226,16 @@ function printZones(){const set=new Set();SIDES.forEach(sd=>{groupsOf(sd).forEac
 const cnt=i=>Math.max(0,Math.min(999,parseInt(i.value)||0));
 const isBulk=()=>qty()>=CFG.bulkMin;
 function qty(){return [...document.querySelectorAll(".sizes input")].reduce((a,i)=>a+cnt(i),0)}
-let SUM=0;function price(){const zs=printZones(),n=zs.size;let q=0,sum=0;
+// Štítek u trička: jakou velikost (velikosti) zákazník právě objednává.
+function sizeTag(){const el=$("sztag");if(!el)return;const L=[];document.querySelectorAll(".sizes input").forEach((i,ix)=>{if(cnt(i)>0)L.push(SIZES[ix]+(MODEL.age?" ("+MODEL.age[SIZES[ix]]+")":""))});
+ el.textContent=L.length===0?"Vyberte velikost":(L.length===1?"Velikost ":"Velikosti ")+L.join(", ")}
+let SUM=0;function price(){sizeTag();const zs=printZones(),n=zs.size;let q=0,sum=0;
  [...document.querySelectorAll(".sizes input")].forEach((i,ix)=>{const c=cnt(i);q+=c;sum+=c*(priceOf(SIZES[ix])+CFG.printPrice*n)});
  const g=$("gfx").checked&&q>0&&n>0?CFG.graphicFee:0;sum+=g;
  const pr=SIZES.map(s=>priceOf(s)+CFG.printPrice*n),lo=Math.min(...pr),hi=Math.max(...pr);
  $("unit").textContent=(lo===hi?lo:lo+"–"+hi)+" Kč";
  $("info").textContent="· "+(n===0?"bez potisku":n+" × potisk "+CFG.printPrice+" Kč")+(g?" + grafická úprava "+g+" Kč":"");
- SUM=sum;$("total").textContent=isBulk()?"Cena na dotaz ("+q+" ks)":sum+" Kč ("+q+" ks)";if(isBulk()){$("unit").textContent="na dotaz";$("info").textContent=""}
+ SUM=sum;$("total").textContent=isBulk()?"Cena na dotaz ("+q+" ks)":q?sum+" Kč ("+q+" ks)":"Vyberte velikost";if(q)$("sizes").classList.remove("need");if(isBulk()){$("unit").textContent="na dotaz";$("info").textContent=""}
  $("bulk").hidden=!isBulk();$("cart").textContent=isBulk()?"Napsat e-mail":"Přidat do košíku";
  if($("limtxt"))$("limtxt").textContent=limText();updateSize()}
 const REF={front:{x:240,y:76,yn:"pod výstřihem",h:1,b:479,bn:"nad spodním lemem"},back:{x:240,y:44,yn:"pod límcem",h:1,b:479,bn:"nad spodním lemem"},left:{x:373,y:95,yn:"od ramene",h:1,b:236,bn:"nad okrajem rukávu"},right:{x:107,y:95,yn:"od ramene",h:1,b:236,bn:"nad okrajem rukávu"},label:{x:240,y:92,yn:"pod límcem",h:1,b:428,bn:"",nb:1}};
@@ -272,13 +277,12 @@ function add(o){const l=limOf(side),pc=pxOf(side),g={w:Math.min(l[0],l[1])*pc,h:
 // Ovládací prvky
 function applyAvail(){const av=MODEL.colors[ci][5],ins=[...document.querySelectorAll(".sizes input")];
  ins.forEach((i,ix)=>{const ok=!av||av.includes(SIZES[ix]);i.disabled=!ok;i.parentNode.style.opacity=ok?1:.4;i.parentNode.title=ok?"":"V této barvě není skladem";if(!ok)i.value=0});
- if(ins.length&&!ins.some(i=>cnt(i)>0)){const f=ins.find((i,ix)=>!i.disabled&&SIZES[ix]===MODEL.def)||ins.find(i=>!i.disabled);if(f)f.value=1}
  $("avail").textContent=av?"V této barvě máme velikosti: "+av.join(", ")+".":""}
 function buildModelUI(){$("cols").innerHTML="";$("sizes").innerHTML="";
  MODEL.colors.forEach((m,ix)=>{const c=m[2],nm=m[0]===m[1]?m[0]:m[0]+" – "+m[1],b=document.createElement("button");b.className="sw"+(ix===ci?" on":"");b.style.background=c;b.title=nm;b.setAttribute("aria-label","Barva "+nm);
   b.onclick=()=>{ci=ix;color=c;document.querySelectorAll(".sw").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("cname").textContent=nm;applyAvail();drawShirt();price()};$("cols").appendChild(b);if(ix===ci)$("cname").textContent=nm});
  const ch=$("chart");ch.hidden=!MODEL.chart;if(MODEL.chart)$("chartb").innerHTML="<tr><th>Velikost</th><th>Věk</th><th>Šířka hrudi</th><th>Délka</th></tr>"+MODEL.chart.map(r=>"<tr><td>"+r[0]+"</td><td>"+(MODEL.age?MODEL.age[r[0]]:"")+"</td><td>"+r[1]+" cm</td><td>"+r[2]+" cm</td></tr>").join("");
- SIZES.forEach(s=>{const l=document.createElement("label");l.innerHTML=`${s}${MODEL.age?`<br><small>${MODEL.age[s]}</small>`:""}<input type="number" min="0" max="999" inputmode="numeric" value="${s===MODEL.def?1:0}" aria-label="Počet ${s}">`;l.querySelector("input").oninput=price;$("sizes").appendChild(l)});applyAvail()}
+ SIZES.forEach(s=>{const l=document.createElement("label");l.innerHTML=`${s}${MODEL.age?`<br><small>${MODEL.age[s]}</small>`:""}<input type="number" min="0" max="999" inputmode="numeric" value="0" aria-label="Počet ${s}">`;l.querySelector("input").oninput=price;$("sizes").appendChild(l)});applyAvail()}
 function setModel(k,quiet){MODEL=MODELS[k];SIZES=MODEL.sizes;ci=0;color=MODEL.colors[0][2];REF.label.b=92+labelBox();CENTER.label=[240,92+labelBox()/2];loadImgs(MODEL);
  const G=MODEL.geo;["front","back","left"].forEach(k=>{REF[k].x=G[k].x;REF[k].y=G[k].y;REF[k].b=G[k].b;CENTER[k]=G[k].c});REF.right.x=480-G.left.x;REF.right.y=G.left.y;REF.right.b=G.left.b;CENTER.right=[480-G.left.c[0],G.left.c[1]];buildModelUI();if(!quiet){drawShirt();price();say("Vybráno: "+MODEL.name+". Zkontrolujte velikost potisku.")}}
 ["adult","kids","pesA","pes"].forEach(k=>$("model").add(new Option(MODELS[k].name,k)));$("model").onchange=()=>setModel($("model").value);setModel("adult",true);
@@ -354,7 +358,7 @@ $("tf").onclick=()=>switchSide("front");$("tb").onclick=()=>switchSide("back");$
 $("dl").onclick=()=>{cv.discardActiveObject();cv.renderAll();const a=document.createElement("a");a.href=cv.toDataURL({format:"png",multiplier:3});a.download="potisk-"+SIDEFILE[side]+".png";a.click();say("Staženo. Každou stranu stáhněte zvlášť.")};
 $("cart").onclick=addToCart;$("order").onclick=openOrder;
 $("cartopen").onclick=()=>{if(CART.length)$("cmodal").hidden=false};$("cx").onclick=()=>{$("cmodal").hidden=true};$("cmodal").onclick=e=>{if(e.target.id==="cmodal")$("cmodal").hidden=true};
-$("more1").onclick=()=>{$("cmodal").hidden=true;SIDES.forEach(sd=>{data[sd]=null;pobj[sd]=[]});cv.clear();document.querySelectorAll(".sizes input").forEach((i,ix)=>i.value=SIZES[ix]===MODEL.def&&!i.disabled?1:0);applyAvail();drawShirt();price();say("Předchozí návrh je uložený v košíku. Vyberte tričko a barvu a navrhněte další.");$("model").focus()};
+$("more1").onclick=()=>{$("cmodal").hidden=true;SIDES.forEach(sd=>{data[sd]=null;pobj[sd]=[]});cv.clear();document.querySelectorAll(".sizes input").forEach((i,ix)=>i.value=0);applyAvail();drawShirt();price();say("Předchozí návrh je uložený v košíku. Vyberte tričko a barvu a navrhněte další.");$("model").focus()};
 // ===== Písma (Google Fonts, podpora češtiny ověřte vzorkem textu) =====
 const FONTS=["Arial","Georgia","Impact","Courier New","Roboto","Open Sans","Montserrat","Oswald","Anton","Archivo Black","Playfair Display","Lobster","Pacifico","Dancing Script","Caveat","Amatic SC","Bangers","Fredoka","Righteous","Russo One","Lilita One","Courgette","Press Start 2P"];
 $("font").innerHTML="";FONTS.forEach(f=>{const o=document.createElement("option");o.textContent=f;o.style.fontFamily=f;$("font").appendChild(o)});
@@ -450,12 +454,12 @@ function bulkMail(){const L=[...document.querySelectorAll(".sizes input")].map((
  return "mailto:"+CFG.orderEmail+"?subject="+encodeURIComponent("Hromadná objednávka s potiskem – "+qty()+" ks")+"&body="+encodeURIComponent("Dobrý den,\nmám zájem o hromadnou objednávku s potiskem.\n\nTričko: "+MODEL.name+", barva "+$("cname").textContent+"\nPočty: "+L+"\nPotisk: "+[...printZones()].map(sd=>SIDENAME[sd].toLowerCase()).join(", ")+"\n\nNávrh posílám v příloze.\n")}
 let adding=false;
 async function addToCart(){if(adding)return;$("cartmsg").textContent="";const q=qty();
+ if(!q){$("sizes").classList.add("need");const f=[...document.querySelectorAll(".sizes input")].find(i=>!i.disabled);if(f)f.focus();block("Vyberte prosím velikost: u požadované velikosti zadejte počet kusů.");return}
  if(isBulk()){$("cartmsg").textContent="Od "+CFG.bulkMin+" kusů nám prosím napište na "+CFG.orderEmail+".";location.href=bulkMail();return}
  const blur=SIDES.map(sd=>[sd,worstDpi(sd)]).filter(x=>x[1]&&x[1].d<CFG.minDpi);
  if(blur.length){const sd=blur[0][0],w=blur[0][1];if(sd!==side)switchSide(sd);
   block("Do košíku nelze přidat: obrázek „"+w.n+"“ ("+SIDENAME[sd].toLowerCase()+") má na zvolenou velikost jen asi "+w.d+" dpi, potřebujeme alespoň "+CFG.minDpi+" dpi. Obrázek zmenšete, nebo nahrajte větší soubor ve vyšším rozlišení.");return}
  const big=SIDES.filter(sd=>!fits(sd));if(big.length){block("Potisk je příliš velký: "+big.map(sd=>SIDENAME[sd].toLowerCase()).join(", ")+". Zmenšete ho na povolenou velikost: "+limText()+".");return}
- if(!q){block("Zadejte počet kusů alespoň u jedné velikosti.");return}
  if(!printZones().size){block("Přidejte na tričko alespoň jeden text nebo obrázek.");return}
  if(loading){block("Návrh se ještě načítá, zkuste to prosím za okamžik.");return}
  adding=true;$("cart").disabled=true;$("cart").textContent="Přidávám…";
