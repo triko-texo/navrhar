@@ -42,14 +42,14 @@ input[type=text],select{width:100%;box-sizing:border-box;padding:7px;border:1px 
 </style></head><body>
 <div class="app">
  <section class="card">
-  <h1>Návrhář potisku</h1><div class="mu">verze 75</div>
+  <h1>Návrhář potisku</h1><div class="mu">verze 76</div>
   <h2>Tričko</h2><select id="model" aria-label="Typ trička"></select>
   <h2>Barva trička</h2><div class="row" id="cols"></div><div class="mu" id="cname" style="margin-top:4px"></div>
   <div id="msg" role="status"></div>
  </section>
  <section class="card">
   <div class="tabs"><button id="tf" class="on">Přední strana</button><button id="tb">Zadní strana</button><button id="tl">Levý rukáv</button><button id="tr">Pravý rukáv</button><button id="tg">Štítek uvnitř</button></div>
-  <div style="text-align:center;margin:2px 0 6px"><span id="sztag" aria-live="polite"></span></div>
+  <div style="text-align:center;margin:2px 0 6px"><span id="sztag" aria-live="polite"></span><div class="mu" id="szhint" hidden style="margin-top:4px">Všechny vybrané velikosti budou mít tento potisk. Jiný návrh přidejte do košíku zvlášť: Přidat do košíku → Navrhnout další tričko.</div></div>
   <div class="wrap" id="sw"><div id="stage">
    <canvas id="shirt" width="960" height="1040" style="width:480px;height:520px" aria-hidden="true"></canvas>
    <div id="cv-box"><canvas id="c" width="480" height="520"></canvas></div>
@@ -237,8 +237,8 @@ const cnt=i=>Math.max(0,Math.min(999,parseInt(i.value)||0));
 const isBulk=()=>qty()>=CFG.bulkMin;
 function qty(){return [...document.querySelectorAll(".sizes input")].reduce((a,i)=>a+cnt(i),0)}
 // Štítek u trička: jakou velikost (velikosti) zákazník právě objednává.
-function sizeTag(){const el=$("sztag");if(!el)return;const L=[];document.querySelectorAll(".sizes input").forEach((i,ix)=>{if(cnt(i)>0)L.push(SIZES[ix]+(MODEL.age?" ("+MODEL.age[SIZES[ix]]+")":""))});
- el.textContent=L.length===0?"Vyberte velikost":(L.length===1?"Velikost ":"Velikosti ")+L.join(", ")}
+function sizeTag(){const el=$("sztag");if(!el)return;const L=[];document.querySelectorAll(".sizes input").forEach((i,ix)=>{const c=cnt(i);if(c>0)L.push(SIZES[ix]+(MODEL.age?" ("+MODEL.age[SIZES[ix]]+")":"")+(c>1?" × "+c+" ks":""))});
+ el.textContent=L.length===0?"Vyberte velikost":(L.length===1?"Velikost ":"Velikosti ")+L.join(", ");if($("szhint"))$("szhint").hidden=L.length<2}
 let SUM=0;function price(){sizeTag();const zs=printZones(),n=zs.size;let q=0,sum=0;
  [...document.querySelectorAll(".sizes input")].forEach((i,ix)=>{const c=cnt(i);q+=c;sum+=c*(priceOf(SIZES[ix])+CFG.printPrice*n)});
  const g=$("gfx").checked&&q>0&&n>0?CFG.graphicFee:0;sum+=g;
