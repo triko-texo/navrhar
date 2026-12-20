@@ -126,7 +126,7 @@ input[type=text],select{width:100%;box-sizing:border-box;padding:7px;border:1px 
 // ===== NASTAVENÍ (upravte podle sebe) =====
 // ===== NASTAVENÍ (ceny jsou s DPH) =====
 const CFG={printPrice:100,graphicFee:349,bulkMin:10,orderEmail:"obchod@texo.cz",formId:"e62f0e25f9607e8c4ffc07fa830b39b5",iban:"CZ9320100000002201745446",acct:"2201745446/2010",accName:"TEXO",bigOrderQty:9999,
- ship:{pickup:89,home:129},packetaKey:"bce4cd7f2f7c1768",lastOrder:"2026-12-18",guarantee:"2026-12-15",shipText:"21. 12. 2026",maxUpload:4.5*1024*1024,cloudName:"ibs5fasq",w3key:"43377c33-a9c9-4cb7-bca1-6da4a2f2dd50",preset:"navrhar",cloudMax:9.5*1024*1024,minDpi:300,gapCm:3};
+ ship:{pickup:89,home:129},packetaKey:"bce4cd7f2f7c1768",lastOrder:"2026-12-18",guarantee:"2026-12-15",shipText:"21. 12. 2026",maxUpload:4.5*1024*1024,cloudName:"ibs5fasq",w3key:"43377c33-a9c9-4cb7-bca1-6da4a2f2dd50",preset:"navrhar",cloudMax:9.5*1024*1024,minDpi:300,gapCm:3,printDpi:300};
 // Modely triček. Ceny a barvy z exportu produktů. pxCm = kolik px náhledu je 1 cm (dětské: velikost 122 = 6 let, šířka 36 cm, délka 48 cm; náhled je kompromis mezi oběma).
 // Dětské velikosti podle výšky postavy: 110 = 4 roky, 122 = 6 let, 134 = 8 let, 146 = 10 let, 158 = 12 let.
 // sleeve: největší potisk rukávu [šířka, výška] v cm – buď jeden pro všechny velikosti, nebo podle velikosti (platí nejmenší z objednaných).
@@ -221,7 +221,7 @@ function groupPos(sd,F){const r=REF[sd],pc=pxOf(sd),f=v=>f1(Math.abs(v));let x0=
  if(r.b){const dy=((y0+y1)/2-(r.y+r.b)/2)/pc;P.push(Math.abs(dy)<0.3?"svisle na středu výšky":f(dy)+" cm "+(dy>0?"pod":"nad")+" středem výšky")}
  const a=Math.round(((F.t%360)+360)%360);if(a)P.push("otočeno o "+a+"°");return P.join(", ")}
 function posText(sd){const F=frameOf(sd);return F?groupPos(sd,F):""}
-function groupText(sd,F,ix,n){return "  Potisk "+(n>1?ix+1+" z "+n:"")+": "+f1(F.w)+" × "+f1(F.h)+" cm; "+groupPos(sd,F)+"\n"+F.L.map(o=>"  "+describeObj(o)).join("\n")}
+function groupText(sd,F,ix,n){return "  Potisk "+(ix+1)+(n>1?" z "+n:"")+" (soubor "+printName(sd,ix)+", ve skutečné velikosti, "+CFG.printDpi+" dpi): "+f1(F.w)+" × "+f1(F.h)+" cm; "+groupPos(sd,F)+"\n"+F.L.map(o=>"  "+describeObj(o)).join("\n")}
 function sizeText(sd){const b=sideBox(sd);return b?"velikost "+f1(b.w)+" × "+f1(b.h)+" cm":"bez potisku"}
 // Ostrost nahraných obrázků: dpi = pixely obrázku / šířka potisku v palcích (SVG je vektor, ten se nekontroluje).
 function dpiOf(sd,o){const f=UPLOADS[o.fname];if(o.type!=="image"||!f||/svg|pdf/.test(f.type))return null;return Math.round(2.54*pxOf(sd)*(o.pxk||1)/Math.max(o.scaleX||1,o.scaleY||1))}
@@ -421,7 +421,7 @@ const fmtD=d=>d.getDate()+". "+(d.getMonth()+1)+". "+d.getFullYear();
 function xmasText(){if(new Date()>new Date("2026-12-24T23:59:59"))return "Objednávky expedujeme do tří pracovních dnů.";return "Objednávky expedujeme do tří pracovních dnů. Doručení do Štědrého dne garantujeme pro objednávky uhrazené do "+fmtD(new Date(CFG.guarantee+"T12:00:00"))+"."}
 $("xmas").textContent=xmasText();$("xmas2").textContent=xmasText();$("omail").textContent=CFG.orderEmail;$("bulkmail").textContent=CFG.orderEmail;$("bulkmail").href="mailto:"+CFG.orderEmail;
 function sideObjs(sd){return objsOf(sd).map(o=>({o:o}))}
-function describeObj(o){if(o.ctext!==undefined)return "- text do oblouku „"+o.ctext+"“, písmo "+o.cfont+", barva "+o.cfill+", oblouk "+o.cbend+" (−100 až 100; kladné = nahoru)";if(o.type==="i-text"||o.type==="text")return "- text „"+o.text+"“, písmo "+o.fontFamily+", barva "+o.fill;const n=o.fname||"";return "- "+(UPLOADS[n]?"nahraný obrázek "+n:"motiv z knihovny "+(n||"(neznámý)"))}
+function describeObj(o){if(o.ctext!==undefined)return "- text do oblouku „"+o.ctext+"“, písmo "+o.cfont+", barva "+o.cfill+", oblouk "+o.cbend+" (−100 až 100; kladné = nahoru)";if(o.type==="i-text"||o.type==="text")return "- text „"+o.text+"“, písmo "+o.fontFamily+", barva "+o.fill;const n=o.fname||"";return "- "+(UPLOADS[n]?"nahraný obrázek "+n:/iconify\.design/.test(n)?"motiv z knihovny – vektor v souboru "+motifName(n)+" (zdroj "+n+")":"motiv z knihovny "+(n||"(neznámý)"))}
 function describe(sd){const G=groupsOf(sd);return G.map((F,ix)=>groupText(sd,F,ix,G.length)).join("\n")}
 function itemText(){const n=printZones().size,L=["Zboží: "+MODEL.name+", barva "+$("cname").textContent];
  [...document.querySelectorAll(".sizes input")].forEach((i,ix)=>{const c=cnt(i);if(c)L.push("Velikost "+SIZES[ix]+(MODEL.age?" ("+MODEL.age[SIZES[ix]]+")":"")+": "+c+" ks po "+(priceOf(SIZES[ix])+CFG.printPrice*n)+" Kč")});
@@ -439,7 +439,32 @@ function layerBlob(sd){return new Promise(res=>{try{if(!objsOf(sd).length){res(n
  const sc=new fabric.StaticCanvas(null,{width:960,height:1040});sc.setZoom(2);
  sc.loadFromJSON(json,()=>{try{sc.renderAll();sc.lowerCanvasEl.toBlob(b=>{sc.dispose();res(b)},"image/png")}catch(e){res(null)}})}catch(e){res(null)}})}
 function mockBlob(sd,layer){return new Promise(res=>{try{const c=document.createElement("canvas");c.width=960;c.height=1040;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,960,1040);paintShirt(x,sd,2);
- const im=new Image();im.onload=()=>{x.drawImage(im,0,0,960,1040);c.toBlob(res,"image/jpeg",0.85)};im.onerror=()=>res(null);im.src=URL.createObjectURL(layer)}catch(e){res(null)}})}
+ const im=new Image();im.onload=()=>{x.drawImage(im,0,0,960,1040);drawFrames(x,sd,2);c.toBlob(res,"image/jpeg",0.85)};im.onerror=()=>res(null);im.src=URL.createObjectURL(layer)}catch(e){res(null)}})}
+// ===== Tiskové soubory pro tiskaře =====
+// Každý potisk zvlášť (potisk-predek-1.png, potisk-predek-2.png…), oříznutý na svou plochu, ve skutečné velikosti při CFG.printDpi.
+// Je-li potisk šikmo (viz „otočeno o …°“ v souhrnu), soubor je narovnaný. Motivy z knihovny jdou navíc jako vektorové SVG.
+const printName=(sd,ix)=>"potisk-"+SIDEFILE[sd]+"-"+(ix+1)+".png";
+function motifName(n){const m=/iconify\.design\/([^/]+)\/([^.?]+)/.exec(n||""),c=/color=%23([0-9a-f]+)/i.exec(n||"");return "motiv-"+(m?m[1]+"-"+m[2]:"knihovna")+(c?"-"+c[1]:"")+".svg"}
+function frameCorners(F){return[[F.a0,F.b0],[F.a1,F.b0],[F.a1,F.b1],[F.a0,F.b1]].map(p=>[p[0]*F.c-p[1]*F.n,p[0]*F.n+p[1]*F.c])}
+// Do náhledu: přerušovaný rámeček a číslo u každého potisku, aby tiskař viděl, kolik jich je a kde.
+function drawFrames(x,sd,k){const G=groupsOf(sd),n=G.length;x.save();x.scale(k,k);
+ G.forEach((F,ix)=>{const P=frameCorners(F),path=()=>{x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()};
+  path();x.setLineDash([]);x.lineWidth=2.5;x.strokeStyle="rgba(255,255,255,.85)";x.stroke();path();x.setLineDash([6,4]);x.lineWidth=1.5;x.strokeStyle="#e0007a";x.stroke();x.setLineDash([]);
+  const lab="Potisk "+(ix+1)+(n>1?" z "+n:"")+": "+f1(F.w)+" × "+f1(F.h)+" cm";x.font="bold 11px sans-serif";const tw=x.measureText(lab).width;
+  let lx=Math.max(2,Math.min(478-tw-6,Math.min(...P.map(p=>p[0])))),ly=Math.min(...P.map(p=>p[1]))-17;if(ly<2)ly=Math.max(...P.map(p=>p[1]))+3;
+  x.fillStyle="#e0007a";x.fillRect(lx,ly,tw+6,15);x.fillStyle="#fff";x.textBaseline="top";x.fillText(lab,lx+3,ly+2)});x.restore()}
+function printFiles(sd){return new Promise(res=>{try{const L=objsOf(sd),G=groupsOf(sd);if(!G.length){res([]);return}
+ const json=sd===side&&!loading?JSON.stringify(cv.toJSON(["fname","pxk","ctext","cfont","cfill","cbend"])):data[sd],s=CFG.printDpi/2.54/pxOf(sd);
+ const sc=new fabric.StaticCanvas(null,{width:10,height:10,enableRetinaScaling:false,renderOnAddRemove:false});
+ sc.loadFromJSON(json,async()=>{const out=[],O=sc.getObjects();try{O.forEach(o=>{o.objectCaching=false});
+  for(let ix=0;ix<G.length;ix++){const F=G[ix],keep=new Set(F.L.map(o=>L.indexOf(o)));O.forEach((o,i)=>{o.visible=keep.has(i)});
+   sc.setDimensions({width:Math.max(1,Math.ceil((F.a1-F.a0)*s)),height:Math.max(1,Math.ceil((F.b1-F.b0)*s))});
+   sc.setViewportTransform([s*F.c,-s*F.n,s*F.n,s*F.c,-s*F.a0,-s*F.b0]);sc.renderAll();
+   const b=await new Promise(r=>sc.lowerCanvasEl.toBlob(r,"image/png"));if(b)out.push([printName(sd,ix),b])}}catch(e){console.warn(e)}
+  sc.dispose();res(out)})}catch(e){console.warn(e);res([])}})}
+function motifFiles(){const seen=new Set(),out=[];SIDES.forEach(sd=>objsOf(sd).forEach(o=>{const n=o.fname||"",src=(o.getSrc?o.getSrc():o.src)||"";
+ if(UPLOADS[n]||o.ctext!==undefined||!/^data:image\/svg\+xml/.test(src))return;const nm=motifName(n);if(seen.has(nm))return;seen.add(nm);
+ const body=src.slice(src.indexOf(",")+1),svg=/;base64,/.test(src.slice(0,src.indexOf(",")+1))?atob(body):decodeURIComponent(body);out.push([nm,new Blob([svg],{type:"image/svg+xml"})])}));return out}
 // ===== Košík: více triček v jedné objednávce, doprava jen jednou =====
 const CART=[];let FROZEN=null;
 const cartSum=()=>CART.reduce((a,i)=>a+i.sum,0);
@@ -474,7 +499,8 @@ async function addToCart(){if(adding)return;$("cartmsg").textContent="";const q=
  if(loading){block("Návrh se ještě načítá, zkuste to prosím za okamžik.");return}
  adding=true;$("cart").disabled=true;$("cart").textContent="Přidávám…";
  try{cv.discardActiveObject();cv.renderAll();const mocks=[],layers=[];
-  for(const sd of SIDES){const Lb=await layerBlob(sd);if(Lb){const nm=SIDEFILE[sd];layers.push(["navrh-"+nm+".png",Lb]);const Mb=await mockBlob(sd,Lb);if(Mb)mocks.push(["nahled-"+nm+".jpg",Mb])}}
+  for(const sd of SIDES){const Lb=await layerBlob(sd);if(Lb){const nm=SIDEFILE[sd];const Mb=await mockBlob(sd,Lb);if(Mb)mocks.push(["nahled-"+nm+".jpg",Mb]);layers.push(...await printFiles(sd))}}
+  layers.push(...motifFiles());
   const used=new Set();SIDES.flatMap(sd=>objsOf(sd)).forEach(o=>{if(o.fname&&UPLOADS[o.fname])used.add(o.fname)});
   const sizes=[...document.querySelectorAll(".sizes input")].map((i,ix)=>cnt(i)?SIZES[ix]+" × "+cnt(i):"").filter(Boolean).join(", ");
   CART.push({title:MODEL.name+", "+$("cname").textContent,sizes:sizes,sum:SUM,text:itemText(),mocks:mocks,layers:layers,orig:[...used].map(n=>UPLOADS[n]),thumb:mocks[0]?URL.createObjectURL(mocks[0][1]):""});
