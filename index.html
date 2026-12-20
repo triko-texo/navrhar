@@ -229,7 +229,7 @@ function worstDpi(sd){let w=null;objsOf(sd).forEach(o=>{const d=dpiOf(sd,o);if(d
 function updateSize(){drawMeasure();if($("cartmsg")&&$("cartmsg").textContent&&!SIDES.some(sd=>{const w=worstDpi(sd);return(w&&w.d<CFG.minDpi)||!fits(sd)}))$("cartmsg").textContent="";const el=$("sz");if(!el)return;const sl=side==="left"||side==="right",ori=sl?"šířka × výška":"na výšku i na šířku",b=sideBox(side),l=limOf(side),mx="max. "+f1(l[0])+" × "+f1(l[1])+" cm"+((side==="left"||side==="right")&&!Array.isArray(MODEL.sleeve)?" pro objednané velikosti":"");
  if(!b){el.textContent="Největší velikost jednoho potisku na této straně: "+mx+" ("+ori+").";el.style.color="";return}
  const G=groupsOf(side),ok=fits(side),w=worstDpi(side),low=w&&w.d<CFG.minDpi,bad=G.find(f=>!f.ok)||G[0];
- el.textContent=(G.length>1?G.length+" samostatné potisky na této straně (každý "+CFG.printPrice+" Kč). Největší: ":"Potisk: ")+f1(bad.w)+" × "+f1(bad.h)+" cm ("+mx+", "+ori+")"+(ok?"":" – je příliš velký, zmenšete ho nebo rozdělte prvky dál od sebe (víc než "+CFG.gapCm+" cm), aby šly tisknout zvlášť.")+
+ el.textContent=(G.length>1?G.length+" samostatné potisky na této straně (každý "+CFG.printPrice+" Kč). Největší: ":"Potisk: ")+f1(bad.w)+" × "+f1(bad.h)+" cm ("+mx+", "+ori+")"+(ok?"":bad.L.length===1?" – samotný "+(bad.L[0].type==="i-text"||bad.L[0].type==="text"||bad.L[0].ctext!==undefined?"text":"obrázek")+" je větší, než dovoluje limit. Zmenšete ho (táhněte za roh).":" – je příliš velký. Zmenšete ho, nebo prvky rozdělte dál od sebe: co je blíž než "+CFG.gapCm+" cm (přerušovaný rámeček kolem vybraného prvku), tiskne se jako jeden potisk.")+
   (low?" Pozor: obrázek „"+w.n+"“ je na tuto velikost málo ostrý (asi "+w.d+" dpi, doporučujeme alespoň "+CFG.minDpi+" dpi). Zmenšete ho nebo nahrajte větší soubor – s takto nízkou ostrostí objednávku nepůjde odeslat.":w?" Ostrost obrázku: asi "+w.d+" dpi – v pořádku.":"");
  el.style.color=!ok?"#c0392b":low?"#b35c00":""}
 function printZones(){const set=new Set();SIDES.forEach(sd=>{groupsOf(sd).forEach((g,i)=>set.add(sd+"#"+i))});return set}
@@ -279,7 +279,13 @@ function drawMeasure(){const svg=$("meas");if(!svg)return;const r=REF[side],pc=p
   const m=(i,j)=>[(Q[i][0]+Q[j][0])/2,(Q[i][1]+Q[j][1])/2],tw=m(0,1),th=m(1,2);
   const near=side!=="label"&&top>0.2&&(y0-r.y)<40;if(near)h+=pill(tw[0],tw[1]-14,f(F.w)+" × "+f(F.h)+" cm",!ok);else h+=pill(tw[0],tw[1]-14,f(F.w)+" cm",!ok);if(!near){const hr=th[0]+60<470;h+=hr?pill(th[0]+8,th[1],f(F.h)+" cm",!ok,"start"):pill(m(3,0)[0]-8,m(3,0)[1],f(F.h)+" cm",!ok,"end")}
   const ang=Math.round(((F.t%360)+360)%360);if(ang)h+=pill(cx,Math.min(508,y1+(r.h&&Math.abs(dx)<0.3?38:16)),"otočeno o "+ang+"°",false)}
- if(L.length&&F)h+="</g>";svg.innerHTML=h}
+ if(L.length&&F)h+="</g>";
+ // Rámeček 3 cm kolem vybraného prvku: co do něj zasahuje, tiskne se s ním jako jeden potisk. Jen když jsou na straně aspoň 2 prvky.
+ const act=cv.getActiveObject();if(act&&L.length>1&&L.includes(act)){const g=CFG.gapCm*pc,b=bboxOf(act),B=[b[0]-g,b[1]-g,b[2]+g,b[3]+g],
+  hit=L.some(o=>{if(o===act)return false;const c=bboxOf(o);return Math.hypot(Math.max(0,Math.max(b[0],c[0])-Math.min(b[2],c[2])),Math.max(0,Math.max(b[1],c[1])-Math.min(b[3],c[3])))<g}),col=hit?"#d35400":"#0a7d6e";
+  h+=`<rect x="${B[0]}" y="${B[1]}" width="${B[2]-B[0]}" height="${B[3]-B[1]}" rx="${g}" fill="none" stroke="#fff" stroke-width="2.5" opacity=".7"/><rect x="${B[0]}" y="${B[1]}" width="${B[2]-B[0]}" height="${B[3]-B[1]}" rx="${g}" fill="none" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+  h+=pill(B[0]+g,Math.min(508,B[3]+2),hit?"blíž než "+CFG.gapCm+" cm = jeden potisk":"odstup "+CFG.gapCm+" cm v pořádku",hit,"start")}
+ svg.innerHTML=h}
 const CENTER={front:[240,230],back:[240,198],left:[373,138],right:[107,138],label:[240,260]};
 function add(o){const l=limOf(side),pc=pxOf(side),g={w:Math.min(l[0],l[1])*pc,h:Math.max(l[0],l[1])*pc},c=CENTER[side];o.set({originX:"center",originY:"center",left:c[0],top:c[1]});
  const w=o.width*(o.scaleX||1),h=o.height*(o.scaleY||1),sl=side==="left"||side==="right",gw=sl?l[0]*pc:w>h?Math.max(g.w,g.h):Math.min(g.w,g.h),gh=sl?l[1]*pc:w>h?Math.min(g.w,g.h):Math.max(g.w,g.h),k=Math.min(gw*0.9/w,gh*0.9/h,1);if(k<1)o.scale((o.scaleX||1)*k);
@@ -573,7 +579,7 @@ function shrinkToFit(o){let i=0;while(!fits(side)&&i<120){o.scaleX*=0.98;o.scale
 function syncRot(){const o=cv.getActiveObject(),a=o?Math.round(((o.angle||0)%360+360)%360):0;$("rot").value=a;$("rotv").textContent=a+"°";$("rot").disabled=!o}
 $("rot").oninput=()=>{const o=cv.getActiveObject();if(!o)return;pokeGuides();o.rotate(+$("rot").value);if(!fits(side))shrinkToFit(o);o.setCoords();o._ok=keep(o);cv.requestRenderAll();$("rotv").textContent=$("rot").value+"°";updateSize()};
 $("rot").onchange=price;
-["selection:created","selection:updated","selection:cleared"].forEach(ev=>cv.on(ev,syncRot));
+["selection:created","selection:updated","selection:cleared"].forEach(ev=>cv.on(ev,()=>{syncRot();drawMeasure()}));
 ["selection:created","selection:updated"].forEach(ev=>cv.on(ev,()=>{const o=cv.getActiveObject();if(o&&o.ctext!==undefined){$("bend").value=o.cbend;$("bendv").textContent=o.cbend;$("txt").value=o.ctext;$("font").value=o.cfont;$("tcol").value=o.cfill}else if(o&&o.type==="i-text"){$("bend").value=0;$("bendv").textContent="0"}}));
 cv.on("object:rotating",e=>{const o=e.target;if(o&&!fits(side)){shrinkToFit(o);cv.requestRenderAll()}if(o)o._ok=keep(o);syncRot();updateSize()});
 cv.on("object:moving",e=>{const o=e.target,r=REF[side];if(!o)return;if(r.h&&Math.abs(o.left-r.x)<4){o.left=r.x;o.setCoords()}if(r.b){const ay=(r.y+r.b)/2;if(Math.abs(o.top-ay)<4){o.top=ay;o.setCoords()}}});
